@@ -129,8 +129,8 @@ def main():
         zorder=3,
     )
 
-    ax.set_xlabel("Seed")
-    ax.set_ylabel("Accuracy (%)")
+    ax.set_xlabel("Seed", fontsize=12, fontweight="bold")
+    ax.set_ylabel("Accuracy (%)", fontsize=12, fontweight="bold")
     ax.set_xticks(x)
     ax.set_xticklabels([str(seed) for seed in SEEDS])
 
