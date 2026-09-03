@@ -1,0 +1,17 @@
+sttl
+ct_state_ttl
+dload
+rate
+sbytes
+ct_srv_dst
+smean
+dmean
+ct_dst_src_ltm
+dbytes
+state
+proto
+tcprtt
+dur
+ct_srv_src
+synack
+dpkts

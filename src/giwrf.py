@@ -53,7 +53,7 @@ def fit_giwrf(X_train, y_train, n_estimators=500, random_state=42):
         n_estimators=n_estimators,
         class_weight=class_weights,
         random_state=random_state,
-        n_jobs=-1,
+        n_jobs=1,
     )
     rf.fit(X_train, y_train)
 

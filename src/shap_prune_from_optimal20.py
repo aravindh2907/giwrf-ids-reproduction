@@ -10,9 +10,18 @@ is already at a local optimum with nothing further to prune profitably.
 Run with:  python src/shap_prune_from_optimal20.py
 """
 
+import os
+import sys
+os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
+# Workaround for pyreadline/Python 3.13 compatibility issue
+if sys.platform == 'win32':
+    try:
+        import readline
+    except:
+        pass
+
 import numpy as np
 import pandas as pd
-import shap
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import (accuracy_score, precision_score, recall_score,
                                 f1_score, confusion_matrix)
@@ -52,6 +61,8 @@ def evaluate(y_true, y_pred):
 
 
 def main():
+    import shap
+    
     X_train, X_test, y_train, y_test = load_data()
     top20 = load_top20()
     print(f"Top-20 features: {top20}")
@@ -99,6 +110,16 @@ def main():
         {"condition": "top20_shap_pruned_17feat", "n_features": 17, **metrics17},
     ])
     results.to_csv("results/tables/shap_prune_from_optimal20.csv", index=False)
+    
+    # Save feature lists to .txt files
+    with open("results/tables/selected_features_shap_pruned21.txt", "w") as f:
+        f.write("\n".join(top20))
+    print(f"Saved top-20 features to results/tables/selected_features_shap_pruned21.txt")
+    
+    with open("results/tables/selected_features_shap_pruned17.txt", "w") as f:
+        f.write("\n".join(pruned17))
+    print(f"Saved pruned-17 features to results/tables/selected_features_shap_pruned17.txt")
+    
     print("\n=== Comparison ===")
     print(results.to_string(index=False))
     print("\nSaved results/tables/shap_prune_from_optimal20.csv")
