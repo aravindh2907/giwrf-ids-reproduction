@@ -11,6 +11,9 @@ Run with:  python src/feature_reduction_tradeoff.py
 
 import pandas as pd
 import matplotlib.pyplot as plt
+import plot_style
+
+plot_style.apply_style()
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import (accuracy_score, precision_score, recall_score,
                                 f1_score, confusion_matrix)
@@ -75,12 +78,13 @@ def plot_tradeoff(results_df):
         axes, ["accuracy", "f1", "fpr"],
         ["Accuracy", "F1 Score", "False Positive Rate"]
     ):
-        ax.plot(results_df["n_features"], results_df[metric], marker="o")
-        ax.set_xlabel("Number of Features (top-N by GIWRF importance)")
-        ax.set_ylabel(title)
+        ax.plot(results_df["n_features"], results_df[metric], marker="o", markeredgecolor="black", markeredgewidth=0.8, linewidth=2)
+        ax.set_xlabel("Number of Features (top-N by GIWRF importance)", fontweight="bold")
+        ax.set_ylabel(title, fontweight="bold")
         ax.set_title(f"{title} vs Feature Count")
         ax.invert_xaxis()
         ax.grid(True, alpha=0.3)
+        plot_style.emphasize_axes(ax)
 
     plt.tight_layout()
     plt.savefig("results/figures/feature_reduction_tradeoff.png", dpi=150)

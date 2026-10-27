@@ -2,6 +2,7 @@ import os
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+import plot_style
 
 
 def load_data():
@@ -40,13 +41,7 @@ def plot(df):
 
     fig, ax = plt.subplots(figsize=(8, 5))
 
-    # Publication style
-    plt.rcParams.update({
-        'font.size': 10,
-        'axes.titlesize': 12,
-        'axes.labelsize': 10,
-        'axes.facecolor': 'white'
-    })
+    plot_style.apply_style()
     ax.set_axisbelow(True)
     ax.yaxis.grid(True, color='lightgray', linewidth=0.8)
 
@@ -54,7 +49,7 @@ def plot(df):
     bars = []
     offsets = np.linspace(-width, width, n_metrics)
     for i, (m, off, c) in enumerate(zip(metrics, offsets, colors)):
-        b = ax.bar(ind + off, data[:, i], width=width, label=metric_names[i], color=c, edgecolor='none')
+        b = ax.bar(ind + off, data[:, i], width=width, label=metric_names[i], color=c, edgecolor='black', linewidth=0.8)
         bars.append(b)
 
         # Add data labels
@@ -89,6 +84,8 @@ def plot(df):
 
     # Legend
     ax.legend(title='Metric')
+    # Apply centralized emphasis to match feature-tradeoff styling
+    plot_style.emphasize_axes(ax)
 
     plt.tight_layout()
     return fig

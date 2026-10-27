@@ -40,21 +40,61 @@ def main():
     fpr = ensure_percent(pd.to_numeric(df["fpr"]))
 
     # Plotting
-    plt.rcParams.update({"font.size": 10, "font.family": "serif"})
+    import plot_style
+    plot_style.apply_style()
     fig, ax = plt.subplots(figsize=(8, 4.2))
+
+    # Apply centralized emphasis for feature-tradeoff look
+    plot_style.emphasize_axes(ax)
 
     # White background and light gray gridlines
     ax.set_facecolor("white")
     ax.grid(color="#dcdcdc", linestyle="--", linewidth=0.6)
 
     # Lines: Accuracy (circle), F1 (square), FPR (triangle dashed)
-    ax.plot(x, acc, label="Accuracy", marker="o", linestyle="-", color="#1f77b4", markersize=6)
-    ax.plot(x, f1, label="F1", marker="s", linestyle="-", color="#2ca02c", markersize=6)
-    ax.plot(x, fpr, label="FPR", marker="^", linestyle="--", color="#d62728", markersize=6)
+    ax.plot(
+        x,
+        acc,
+        label="Accuracy",
+        marker="o",
+        linestyle="-",
+        color="#1f77b4",
+        markersize=7,
+        markeredgecolor="black",
+        markeredgewidth=0.8,
+        linewidth=2,
+        zorder=4,
+    )
+    ax.plot(
+        x,
+        f1,
+        label="F1",
+        marker="s",
+        linestyle="-",
+        color="#2ca02c",
+        markersize=7,
+        markeredgecolor="black",
+        markeredgewidth=0.8,
+        linewidth=2,
+        zorder=4,
+    )
+    ax.plot(
+        x,
+        fpr,
+        label="FPR",
+        marker="^",
+        linestyle="--",
+        color="#d62728",
+        markersize=7,
+        markeredgecolor="black",
+        markeredgewidth=0.8,
+        linewidth=2,
+        zorder=4,
+    )
 
     # Vertical dotted reference line at K*=20
     k_star = 20
-    ax.axvline(k_star, color="#444444", linestyle=":", linewidth=1.4, zorder=1)
+    ax.axvline(k_star, color="#222222", linestyle=":", linewidth=2.0, zorder=5)
     # Annotate the vertical line with an arrow to avoid overlapping points
     if len(x) > 0 and k_star in x:
         try:
@@ -68,12 +108,13 @@ def main():
         "K* = 20 (empirical optimum)",
         xy=(k_star, y_at_k),
         xytext=(k_star + 3, min(96, y_at_k + 6)),
-        fontsize=9,
-        color="#444444",
-        arrowprops=dict(arrowstyle="->", color="#444444", lw=0.8),
-        zorder=4,
+        fontsize=10,
+        fontweight="bold",
+        color="#222222",
+        arrowprops=dict(arrowstyle="->", color="#222222", lw=1.0),
+        zorder=6,
         clip_on=False,
-        bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="none", alpha=0.8),
+        bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="none", alpha=0.9),
     )
 
     # Shade collapse point region between 5 and 10 (light) and place label above it
@@ -92,8 +133,8 @@ def main():
         bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="none", alpha=0.8),
     )
 
-    ax.set_xlabel("Number of Features (K)")
-    ax.set_ylabel("Percentage (%)")
+    ax.set_xlabel("Number of Features (K)", fontweight="bold")
+    ax.set_ylabel("Percentage (%)", fontweight="bold")
     # ax.set_title("Feature-Count Trade-off Curve")
 
     ax.set_ylim(0, 100)

@@ -14,6 +14,9 @@ Run with:  python src/shap_explain.py
 import pandas as pd
 import shap
 import matplotlib.pyplot as plt
+import plot_style
+
+plot_style.apply_style()
 from sklearn.tree import DecisionTreeClassifier
 
 

@@ -2,10 +2,12 @@ from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+import plot_style
 import numpy as np
 import pandas as pd
 
 mpl.use("Agg")
+plot_style.apply_style()
 
 SEEDS = [10, 1, 7, 42, 123]
 RAW_PATH = Path("results/tables/multiseed_robustness_raw.csv")
@@ -73,22 +75,14 @@ def main():
     x = np.arange(len(SEEDS))
     width = 0.34
 
-    plt.rcParams.update({
-        "font.size": 11,
-        "font.family": "Times New Roman",
-        "axes.titlesize": 16,
-        "axes.labelsize": 12,
-        "legend.fontsize": 11,
-        "xtick.labelsize": 11,
-        "ytick.labelsize": 11,
-    })
+    # plot_style.apply_style() already applied at module import
 
     fig, ax = plt.subplots(figsize=(8.8, 5.8), dpi=300)
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
 
-    ax.grid(True, which="major", axis="y", color="#d9d9d9", linestyle="--", linewidth=0.8)
-    ax.set_axisbelow(True)
+    # Dashed, light-gray horizontal gridlines similar to reference
+    ax.grid(True, which="major", axis="y", color="#dcdcdc", linestyle="--", linewidth=0.8)
 
     label_order = [
         ("42-feature baseline", "full_42feat"),
@@ -113,9 +107,9 @@ def main():
         label="42-feature baseline",
         color=FEATURE_COLORS["42-feature baseline"],
         edgecolor="black",
-        linewidth=0.8,
-        alpha=0.9,
-        zorder=3,
+        linewidth=1.2,
+        alpha=0.95,
+        zorder=4,
     )
     bars2 = ax.bar(
         x + width / 2,
@@ -124,15 +118,17 @@ def main():
         label="17-feature (best)",
         color=FEATURE_COLORS["17-feature (best)"],
         edgecolor="black",
-        linewidth=0.8,
-        alpha=0.9,
-        zorder=3,
+        linewidth=1.2,
+        alpha=0.95,
+        zorder=4,
     )
 
-    ax.set_xlabel("Seed", fontsize=12, fontweight="bold")
-    ax.set_ylabel("Accuracy (%)", fontsize=12, fontweight="bold")
+    ax.set_xlabel("Seed", fontsize=14, fontweight="bold")
+    ax.set_ylabel("Accuracy (%)", fontsize=14, fontweight="bold")
     ax.set_xticks(x)
     ax.set_xticklabels([str(seed) for seed in SEEDS])
+    # Ensure tick labels use fontsize 12 for both axes
+    ax.tick_params(axis='both', which='major', labelsize=12)
 
     all_vals = np.concatenate([baseline_vals, best_vals])
     lower = np.min(all_vals)
@@ -140,7 +136,14 @@ def main():
     pad = (upper - lower) * 0.12
     ax.set_ylim(lower - 0.25, upper + pad + 0.25)
 
-    ax.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.0, 1.0), borderaxespad=0.0)
+    # Legend inset in upper-right with a small border box (like reference)
+    leg = ax.legend(frameon=True, loc="upper right", bbox_to_anchor=(0.98, 0.98), borderaxespad=0.0, fontsize=14)
+    leg.get_frame().set_linewidth(0.8)
+    leg.get_frame().set_edgecolor("black")
+    leg.get_frame().set_facecolor("white")
+
+    # Apply centralized emphasis after plot elements exist (so containers/lines are styled)
+    plot_style.emphasize_axes(ax)
 
     fig.tight_layout()
     fig.savefig(OUT_PNG, dpi=300, bbox_inches="tight")
