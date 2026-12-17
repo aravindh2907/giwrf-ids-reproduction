@@ -1,0 +1,39 @@
+# Full run configuration. Paths point to the datasets you download yourself.
+# fair_timing: true gives every method a cold cache so select_s is comparable (slower).
+fair_timing: false
+seed: 42
+n_jobs: -1
+cv: {n_splits: 5, n_repeats: 2}
+
+datasets:
+  unsw_nb15:  {path: data/raw}            # UNSW_NB15_training-set.csv + UNSW_NB15_testing-set.csv (official split)
+  cicids2017: {path: data/cicids2017, seed: 42, test_size: 0.3, max_rows: null}   # all *.csv; fixed stratified split
+  ton_iot:    {path: data/ton_iot, seed: 42, test_size: 0.3}                      # Train_Test_Network.csv; fixed stratified split
+  synthetic:  {n: 6000, seed: 0}
+
+# Decision Tree: paper Sec. III-E, Eq. 24 (depth<11, leaf>=20, IG>=0.00006, leaves<162)
+dt: {max_depth: 10, min_samples_leaf: 20, min_impurity_decrease: 0.00006, max_leaf_nodes: 161}
+
+giwrf: {n_trees: 500, max_features: sqrt, min_samples_leaf: 1, max_depth: null}
+stage1: {mode: topk_eff, k_grid: [42, 30, 25, 20, 15, 10, 5, 3, 1], theta_grid: [0.0, 0.005, 0.01, 0.02, 0.03]}
+selection: {eps: 0.01, criterion: f1}        # paper Eq. 18 on VALIDATION F1 (pre-specified rule)
+
+redundancy:                                  # Stage 1.5
+  measure: spearman                          # spearman | pearson | mutual_information | distance_correlation
+  threshold_grid: [0.80, 0.85, 0.90, 0.95]
+  rule: deployed_tree                        # deployed_tree | giwrf_rank | random
+  mode: hard                                 # hard (one representative) | grouped (sum SHAP per cluster)
+  max_rows: 2000
+
+shap: {n_samples: 2000}
+stage2plus: {mode: one_shot, step: 1, shap_on: val}   # mode: one_shot | iterative
+stability: {tau_grid: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], top_k: 10}
+diagnosis: {enabled: true, top_k: 10, threshold: 0.9}
+baselines: {max_rows: 20000, rfe_trees: 100, rfe_depth: 12, rfe_step: 2}
+
+final_models: [dt, rf, xgb]
+rf: {n_estimators: 200}
+xgb: {n_estimators: 300}
+
+methods: [all, giwrf, shap_only, giwrf_shap, giwrf_A, giwrf_A_shap, giwrf_B, giwrf_A_B, giwrf_A_B_grouped, mi, rfe, perm, shap_rfe]
+reference_method: giwrf_shap                 # Wilcoxon tests compare every method with this one

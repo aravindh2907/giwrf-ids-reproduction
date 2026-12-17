@@ -7,3 +7,9 @@ __pycache__/
 Thumbs.db
 data/raw/*.csv
 data/processed/*.csv
+results/
+__pycache__/
+*.pyc
+.pytest_cache/
+results_*/
+*.zip
